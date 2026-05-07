@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCash | Student Money Transfer System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #8b5cf6;
+            --background: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --surface-light: rgba(51, 65, 85, 0.5);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Glassmorphism Components */
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            background: var(--surface-light);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--surface-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Dashboards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stats-card {
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: var(--surface-light);
+            margin-bottom: 1rem;
+        }
+
+        .stats-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.875rem;
+        }
+
+        .status-pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .status-failed { background: rgba(239, 68, 68, 0.1); color: var(--error); }
+        .status-pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .status-declined { background: rgba(239, 68, 68, 0.1); color: var(--error); }
+        .status-accepted { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+
+        /* Auth Pages */
+        .auth-container {
+            max-width: 450px;
+            margin: 4rem auto;
+        }
+
+        .auth-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            display: none; /* Hidden by default */
+        }
+
+        .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--error); color: #fca5a5; }
+        .alert-success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
+
+        .fee-info {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-top: 0.5rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- App Main Container (Visible when logged in) -->
+        <div id="app-main-container" style="display: none;">
+            <!-- Navigation -->
+            <nav>
+                <div class="logo">CampusCash</div>
+                <div class="nav-links" id="nav-links">
+                    <!-- Nav links injected via JS -->
+                </div>
+            </nav>
+
+            <!-- Student Dashboard: Send Money -->
+            <div id="view-send" class="dashboard-grid" style="display: none;">
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Send Money</h2>
+                    
+                    <div id="send-error" class="alert alert-error"></div>
+                    <div id="send-success" class="alert alert-success"></div>
+
+                    <form id="send-money-form">
+                        <div class="form-group">
+                            <label>Receiver (Email or Student ID)</label>
+                            <input type="text" id="send-receiver-id" class="form-control" required placeholder="STU002 or bob@campus.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" step="0.01" id="send-amount" class="form-control" required placeholder="0.00">
+                            <div id="fee-estimation" class="fee-info"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%">Transfer Funds</button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="margin-bottom: 0.25rem;">Wallet Balance</h2>
+                            <div id="wallet-balance" style="font-size: 2.5rem; font-weight: 800;">$0.00</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="stats-label">User ID</div>
+                            <div id="user-id-display" style="font-weight: 600;">N/A</div>
+                        </div>
+                    </div>
+
+                    <h3>Recent Outgoing</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Recipient</th>
+                                    <th>Amount</th>
+                                    <th>Fee</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outgoing-transactions-body">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Dashboard: Receive Money (Receiver Transaction History) -->
+            <div id="view-receive" class="dashboard-grid" style="display: none;">
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Account Overview</h2>
+                    <div class="stats-card">
+                        <div class="stats-label">Current Balance</div>
+                        <div id="receive-balance" class="stats-value">$0.00</div>
+                    </div>
+                    <div class="stats-card" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <div class="stats-label" style="color: var(--success)">Total Funds Received</div>
+                        <div id="total-received" class="stats-value" style="color: var(--success)">$0.00</div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-label">Transaction Count</div>
+                        <div id="incoming-count" class="stats-value">0</div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Receiver Transaction History</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sender Name</th>
+                                    <th>Amount Received</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incoming-transactions-body">
+                                <!-- Data injected via Vanilla JS Loops -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Dashboard: Requests -->
+            <div id="view-requests" class="dashboard-grid" style="display: none;">
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Request Money</h2>
+                    <div id="request-error" class="alert alert-error"></div>
+                    <div id="request-success" class="alert alert-success"></div>
+                    <form id="request-money-form">
+                        <div class="form-group">
+                            <label>Request From (Email or ID)</label>
+                            <input type="text" id="request-target-id" class="form-control" required placeholder="STU001">
+                        </div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" step="0.01" id="request-amount" class="form-control" required placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%">Send Request</button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Pending Requests</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Direction</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requests-table-body">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="view-admin" style="display: none;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div class="stats-label">Total Platform Fees</div>
+                        <div id="admin-total-fees" class="stats-value" style="color: var(--accent); font-size: 2.2rem;">$0.00</div>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div class="stats-label">Total Users</div>
+                        <div id="admin-total-users" class="stats-value">0 Students</div>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div class="stats-label">Successful Transactions</div>
+                        <div id="admin-success-tx" class="stats-value" style="color: var(--success);">0</div>
+                    </div>
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div class="stats-label">Failed Attempts</div>
+                        <div id="admin-failed-tx" class="stats-value" style="color: var(--error);">0</div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem;">Global Transaction Logs</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Sender</th>
+                                    <th>Receiver</th>
+                                    <th>Amount</th>
+                                    <th>Fee</th>
+                                    <th>Total Deducted</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-transactions-body">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="margin-top: 2rem;">
+                    <h2 style="margin-bottom: 1.5rem;">Administrative Activity Audit</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-logs-body">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="margin-top: 2rem;">
+                    <h2 style="margin-bottom: 1.5rem;">Student Account Management</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Student ID</th>
+                                    <th>Email</th>
+                                    <th>Current Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-body">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth View Container -->
+        <div id="auth-view-container">
+            <!-- Sign In Box -->
+            <div id="signin-box" class="auth-container glass-card">
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Sign in to manage your campus funds</p>
+                
+                <div id="login-error" class="alert alert-error"></div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Email or Student ID</label>
+                        <input type="text" id="login-id" class="form-control" required placeholder="STU001 or alice@campus.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" class="form-control" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
+                </form>
+                <p style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+                    Don't have an account? <a href="#" id="to-signup" style="color: var(--primary); text-decoration: none;">Sign Up</a>
+                </p>
+            </div>
+
+            <!-- Sign Up Box -->
+            <div id="signup-box" class="auth-container glass-card" style="display: none;">
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join the student money network</p>
+                
+                <div id="signup-error" class="alert alert-error"></div>
+
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="signup-name" class="form-control" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="signup-email" class="form-control" required placeholder="john@campus.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID</label>
+                        <input type="text" id="signup-id" class="form-control" required placeholder="STU00X">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signup-password" class="form-control" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%">Create Account</button>
+                </form>
+                <p style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+                    Already have an account? <a href="#" id="to-signin" style="color: var(--primary); text-decoration: none;">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vanilla JavaScript Core -->
+    <script src="script.js" defer></script>
+</body>
+</html>
